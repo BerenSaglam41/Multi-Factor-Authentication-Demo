@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simülasyon Kayıtları</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #d80027; text-align: center; }
+        .entry { border: 1px solid #ddd; margin: 10px 0; padding: 15px; border-radius: 5px; }
+        .entry h3 { margin: 0 0 10px 0; color: #333; }
+        .entry p { margin: 5px 0; color: #666; }
+        .notice { background: #e7f3ff; color: #0b3d66; padding: 12px 14px; border-radius: 6px; margin-bottom: 16px; line-height: 1.5; }
+        .type-login { border-left: 4px solid #28a745; }
+        .type-2fa { border-left: 4px solid #dc3545; }
+        .back-link { display: inline-block; margin-top: 20px; padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 5px; }
+        .back-link:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Phishing Simülasyon Kayıtları</h1>
+        <div class="notice">
+            Kayıtlarda gerçek parola veya MFA kodu tutulmaz. Yalnızca hangi adımların tamamlandığı ve maskeli kullanıcı bilgisi gösterilir.
+        </div>
+        
+        {% if stolen %}
+            {% for entry in stolen %}
+                <div class="entry type-{{ entry.type }}">
+                    <h3>{{ entry.type == 'login_attempt' and 'Giriş Denemesi' or '2FA Denemesi' }}</h3>
+                    <p><strong>Kullanıcı:</strong> {{ entry.username }}</p>
+                    {% if entry.password %}
+                        <p><strong>Şifre:</strong> Kaydedilmedi</p>
+                    {% endif %}
+                    {% if entry.password_entered %}
+                        <p><strong>Şifre adımı:</strong> Girildi ({{ entry.password_length }} karakter)</p>
+                    {% endif %}
+                    {% if entry.code %}
+                        <p><strong>Kod:</strong> Kaydedilmedi</p>
+                    {% endif %}
+                    {% if entry.code_entered %}
+                        <p><strong>MFA adımı:</strong> Kod girildi ({{ entry.code_length }} hane)</p>
+                    {% endif %}
+                    <p><strong>Zaman:</strong> {{ entry.timestamp }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>Henüz simülasyon kaydı yok.</p>
+        {% endif %}
+        
+        <a href="/" class="back-link">Ana Sayfa</a>
+    </div>
+</body>
+</html>

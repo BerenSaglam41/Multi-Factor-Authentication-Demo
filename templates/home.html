@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MFA Demo</title>
+    <style>
+        :root {
+            --ink:#14212b;
+            --muted:#607281;
+            --line:#d8e0e6;
+            --blue:#175ddc;
+            --green:#0b7a4b;
+            --red:#c9182b;
+            --dark:#071a33;
+            --paper:#ffffff;
+        }
+        title { font-weight: 800; margin-bottom: 50px;}
+        * { box-sizing:border-box; }
+        body { margin-bottom: 10px; margin:0; font-family:Inter,Arial,sans-serif; background:#eef3f8; color:var(--ink); }
+        header { margin-bottom: 100px; background:linear-gradient(135deg,#071a33,#0f6b58); color:white; padding:32px 22px 42px; }
+        .wrap { max-width:960px; margin:0 auto;}
+        .top { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+        h1 { margin:0; font-size:38px; letter-spacing:0; }
+        .subtitle { margin:8px 0 0; color:#d9e8ef; font-size:17px; }
+        .corner { display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+        .corner a { color:white; border:1px solid rgba(255,255,255,.38); border-radius:7px; padding:10px 12px; text-decoration:none; font-weight:700; background:rgba(255,255,255,.08); }
+        main { padding:0 22px 34px; margin-top:-22px; }
+        .flow { display:grid; gap:13px; }
+        .stage {
+            display:grid;
+            grid-template-columns:72px 1fr auto;
+            gap:18px;
+            align-items:center;
+            background:var(--paper);
+            border:1px solid var(--line);
+            border-radius:8px;
+            padding:18px;
+            box-shadow:0 8px 24px rgba(7,26,51,.07);
+        }
+        .num { width:48px; height:48px; display:grid; place-items:center; border-radius:50%; background:#e8f0ff; color:var(--blue); font-weight:800; }
+        .stage h2 { margin:0; font-size:24px; }
+        .stage p { margin:6px 0 0; color:var(--muted); line-height:1.4; }
+        .actions { display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; min-width:260px; }
+        .btn { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:11px 15px; border-radius:7px; border:1px solid var(--line); color:var(--ink); background:white; text-decoration:none; font-weight:800; white-space:nowrap; }
+        .btn.primary { color:white; background:var(--blue); border-color:var(--blue); }
+        .btn.green { color:white; background:var(--green); border-color:var(--green); }
+        .btn.red { color:white; background:var(--red); border-color:var(--red); }
+        .btn.dark { color:white; background:var(--dark); border-color:var(--dark); }
+        .notice { margin:0 0 14px; background:#e9f8f0; border:1px solid #b9e4cb; color:#104c31; border-radius:8px; padding:13px 15px; font-weight:800; }
+        .notice a { color:#0b5f3c; }
+        @media (max-width:780px) {
+            header { padding-bottom:34px; }
+            .top, .stage { grid-template-columns:1fr; display:grid; }
+            .corner, .actions { justify-content:flex-start; min-width:0; }
+            .num { width:42px; height:42px; }
+            h1 { font-size:32px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="wrap top">
+            <div>
+                <h1>MFA Demo</h1>
+                <p class="subtitle">Sunum sırası yukarıdan aşağıya.</p>
+            </div>
+            <nav class="corner" aria-label="Yardımcı ekranlar">
+                <a href="/stolen_data">Kayıtlar</a>
+                <a href="/sms_inbox">Kod kutusu</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="wrap">
+        {% if registered_user %}
+        <div class="notice">
+            Hesap oluşturuldu: {{ registered_user }}. QR/TOTP kurmak istersen aşağıdaki QR oluştur adımını kullan.
+        </div>
+        {% endif %}
+        <section class="flow">
+            <article class="stage">
+                <div class="num">01</div>
+                <div>
+                    <h2>Kayıt ol - giriş yap</h2>
+                    <p>Önce kullanıcı oluştur, sonra düz giriş/brute force ekranında şifre denemesini göster.</p>
+                </div>
+                <div class="actions">
+                    <a class="btn primary" href="/register">Kayıt ol</a>
+                    <a class="btn" href="/basic_login">Giriş yap</a>
+                </div>
+            </article>
+
+            <article class="stage">
+                <div class="num">02</div>
+                <div>
+                    <h2>QR / TOTP</h2>
+                    <p>Hesaba QR tanımla, Authenticator uygulamasındaki 6 haneli kodla giriş yap.</p>
+                </div>
+                <div class="actions">
+                    <a class="btn green" href="/qr_setup">QR oluştur</a>
+                    <a class="btn" href="/login">TOTP giriş</a>
+                </div>
+            </article>
+
+            <article class="stage">
+                <div class="num">03</div>
+                <div>
+                    <h2>SMS 2FA</h2>
+                    <p>Şifre sonrası tek kullanımlık kodun Kod kutusu ekranına düşmesini göster.</p>
+                </div>
+                <div class="actions">
+                    <a class="btn primary" href="/portal">SMS giriş</a>
+                    <a class="btn" href="/sms_inbox">Kod kutusu</a>
+                </div>
+            </article>
+
+            <article class="stage">
+                <div class="num">04</div>
+                <div>
+                    <h2>Touch ID</h2>
+                    <p>Passkey kaydı yap, sonra MacBook Touch ID ile alan adına bağlı giriş göster.</p>
+                </div>
+                <div class="actions">
+                    <a class="btn dark" href="/biometric_login">Touch ID</a>
+                </div>
+            </article>
+
+            <article class="stage">
+                <div class="num">05</div>
+                <div>
+                    <h2>Phishing</h2>
+                    <p>NovaCell fake ekranı, gerçek akış ve kod kutusunu aynı sahnede göster.</p>
+                </div>
+                <div class="actions">
+                    <a class="btn red" href="/presentation">Phishing sahnesi</a>
+                </div>
+            </article>
+        </section>
+    </main>
+</body>
+</html>

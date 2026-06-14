@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing Sahnesi</title>
+    <style>
+        body { margin:0; font-family:Inter,Arial,sans-serif; background:#071a33; color:white; }
+        header { padding:14px 18px; display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid rgba(255,255,255,.14); }
+        .brand { font-weight:800; font-size:20px; }
+        .links { display:flex; gap:10px; flex-wrap:wrap; }
+        a { color:#9ad0ff; text-decoration:none; }
+        .stage { height:calc(100vh - 58px); display:grid; grid-template-columns:minmax(320px,1fr) minmax(320px,1fr) 360px; gap:10px; padding:10px; box-sizing:border-box; }
+        .pane { background:white; border-radius:10px; overflow:hidden; display:flex; flex-direction:column; min-height:0; }
+        .pane-title { color:#14212b; padding:10px 12px; border-bottom:1px solid #d8e0e6; font-weight:800; display:flex; justify-content:space-between; gap:10px; }
+        iframe { border:0; width:100%; flex:1; min-height:0; }
+        @media (max-width:1180px) { .stage { grid-template-columns:1fr; height:auto; } iframe { height:720px; } .pane.sms iframe { height:560px; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">Phishing</div>
+        <nav class="links">
+            <a href="/sms_inbox" target="_blank">Kod kutusu</a>
+            <a href="/stolen_data" target="_blank">Olay kayitlari</a>
+            <a href="/presentation">Sahneyi sifirla</a>
+        </nav>
+    </header>
+    <main class="stage">
+        <section class="pane">
+            <div class="pane-title"><span>NovaCell fake</span><span>novacell-secure-login.local</span></div>
+            <iframe src="/fake_login"></iframe>
+        </section>
+        <section class="pane">
+            <div class="pane-title"><span>MFA Secure</span><span>mfa-secure.local</span></div>
+            <iframe src="/real_relay_view"></iframe>
+        </section>
+        <section class="pane sms">
+            <div class="pane-title"><span>Kod kutusu</span><span>canli</span></div>
+            <iframe src="/sms_inbox"></iframe>
+        </section>
+    </main>
+</body>
+</html>

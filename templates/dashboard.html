@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authenticator Panel</title>
+    <style>
+        :root { --ink:#14212b; --muted:#607281; --line:#d8e0e6; --blue:#175ddc; --good:#0b7a4b; --off:#8b98a5; }
+        body { margin:0; font-family:Inter,Arial,sans-serif; background:#f4f7fa; color:var(--ink); }
+        main { max-width:920px; margin:0 auto; padding:28px 22px; }
+        .panel { background:white; border:1px solid var(--line); border-radius:8px; padding:20px; box-shadow:0 1px 2px rgba(0,0,0,.03); }
+        .hero { display:grid; grid-template-columns:1fr 260px; gap:16px; margin-bottom:16px; }
+        h1,h2 { margin:0 0 10px; }
+        p { color:var(--muted); line-height:1.5; }
+        .score { font-size:42px; font-weight:900; color:var(--blue); }
+        .factor { display:inline-block; margin-top:8px; background:#e8f0ff; color:var(--blue); padding:8px 10px; border-radius:999px; font-weight:800; }
+        .methods { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
+        .method { border:1px solid var(--line); border-radius:8px; padding:14px; background:white; }
+        .method strong { display:block; margin-bottom:6px; }
+        .on { color:var(--good); }
+        .off { color:var(--off); }
+        .links { margin-top:16px; display:flex; gap:12px; flex-wrap:wrap; }
+        a { color:var(--blue); text-decoration:none; font-weight:700; }
+        @media (max-width:760px) { .hero { grid-template-columns:1fr; } }
+    </style>
+</head>
+<body>
+    <main>
+        <section class="hero">
+            <article class="panel">
+                <h1>Authenticator girişi başarılı</h1>
+                <p>{{ username }}</p>
+                <span class="factor">{{ security.factor_label }} - {{ security.factor_count }} faktör</span>
+            </article>
+            <article class="panel">
+                <h2>Güven skoru</h2>
+                <div class="score">{{ security.score }}/100</div>
+            </article>
+        </section>
+
+        <section class="panel">
+            <h2>Hesap güvenliği</h2>
+            <div class="methods">
+                {% for method in security.enabled %}
+                    <div class="method"><strong>{{ method.label }}</strong><span class="on">Açık</span></div>
+                {% endfor %}
+                {% for method in security.disabled %}
+                    <div class="method"><strong>{{ method.label }}</strong><span class="off">Kapalı</span></div>
+                {% endfor %}
+            </div>
+            <div class="links">
+                <a href="/qr_setup?user={{ username }}">QR/TOTP</a>
+                <a href="/biometric_login">Touch ID</a>
+                <a href="/logout">Çıkış</a>
+                <a href="/">Ana sayfa</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

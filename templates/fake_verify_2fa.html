@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaCell Dogrulama</title>
+    <style>
+        body { margin:0; font-family:Inter,Arial,sans-serif; background:#eef3f8; color:#14212b; min-height:100vh; display:grid; place-items:center; padding:24px; }
+        .card { width:100%; max-width:460px; background:white; border:1px solid #d8e0e6; border-radius:12px; overflow:hidden; box-shadow:0 18px 50px rgba(20,33,43,.12); }
+        .head { background:linear-gradient(135deg,#092448,#1155cc); color:white; padding:26px; }
+        .brand { font-weight:800; font-size:22px; }
+        .domain { margin-top:8px; color:#d7e7f5; font-size:14px; }
+        .body { padding:26px; }
+        h1 { margin:0 0 8px; }
+        p { color:#607281; line-height:1.5; }
+        input { width:100%; box-sizing:border-box; border:1px solid #d8e0e6; border-radius:8px; padding:14px; font-size:22px; text-align:center; letter-spacing:5px; }
+        button { width:100%; margin-top:18px; border:0; border-radius:8px; padding:14px; background:#1155cc; color:white; font-size:16px; font-weight:700; cursor:pointer; }
+        .error { color:#b42318; background:#fff1f0; border:1px solid #ffd0cc; padding:10px; border-radius:8px; }
+        .notice { margin-top:16px; background:#fff8e6; border:1px solid #f0d28a; color:#5d3b00; border-radius:8px; padding:12px; }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <section class="head">
+            <div class="brand">NovaCell</div>
+            <div class="domain">novacell-secure-login.local</div>
+        </section>
+        <section class="body">
+            <h1>Tek kullanimlik kod</h1>
+            <p>Telefonuna gelen 6 haneli SMS kodunu girerek işleme devam et.</p>
+            {% if error %}<p class="error">{{ error }}</p>{% endif %}
+            <form method="POST">
+                <input id="code" name="code" type="text" placeholder="000000" inputmode="numeric" required maxlength="6">
+                <button type="submit">Onayla</button>
+            </form>
+            <div class="notice">Kod sunum sahnesindeki <strong>Kod kutusu</strong> bölümünde görünür.</div>
+        </section>
+    </main>
+</body>
+</html>

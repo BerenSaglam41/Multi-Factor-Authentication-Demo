@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authenticator QR Kurulumu</title>
+    <style>
+        body { margin:0; font-family:Inter,Arial,sans-serif; background:#eef3f8; color:#14212b; }
+        .page { max-width:980px; margin:0 auto; padding:28px 22px; }
+        h1 { margin:0 0 8px; font-size:34px; }
+        h2 { margin:0 0 14px; font-size:24px; }
+        p,li { color:#607281; line-height:1.55; }
+        .panel { background:white; border:1px solid #d8e0e6; border-radius:8px; padding:20px; box-shadow:0 1px 2px rgba(0,0,0,.03); }
+        .lookup { display:grid; grid-template-columns:1fr auto; gap:12px; align-items:end; margin-top:18px; }
+        label { display:block; margin-bottom:7px; font-weight:700; color:#182631; }
+        input { width:100%; box-sizing:border-box; padding:12px; border:1px solid #cbd6df; border-radius:7px; font-size:16px; }
+        button { padding:13px 18px; border:0; border-radius:7px; background:#175ddc; color:white; font-size:16px; font-weight:700; cursor:pointer; white-space:nowrap; }
+        .grid { display:grid; grid-template-columns:360px 1fr; gap:20px; align-items:start; margin-top:18px; }
+        .qr-img { width:300px; height:300px; display:block; margin:auto; image-rendering:pixelated; }
+        code { word-break:break-all; background:#f3f6f8; padding:3px 5px; border-radius:4px; }
+        .steps li { margin:9px 0; }
+        .error { color:#b42318; background:#fff0ed; border:1px solid #ffd2ca; padding:12px 14px; border-radius:7px; margin:14px 0 0; }
+        .empty { margin-top:18px; }
+        .links { display:flex; gap:12px; flex-wrap:wrap; margin-top:14px; }
+        a { color:#1155cc; text-decoration:none; }
+        @media (max-width:760px) {
+            .grid, .lookup { grid-template-columns:1fr; }
+            .qr-img { width:260px; height:260px; }
+            button { width:100%; }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <h1>Authenticator QR kurulumu</h1>
+        <p>QR kodu hangi kullanıcı adına üretirsen, girişteki Authenticator kodu da o hesaba ait olur.</p>
+
+        <form class="panel lookup" method="GET">
+            <div>
+                <label for="user">Kullanıcı adı</label>
+                <input id="user" name="user" value="{{ selected_user }}" placeholder="beren" required autocomplete="username">
+            </div>
+            <button type="submit">QR oluştur</button>
+        </form>
+
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+        {% if qr_image %}
+        <section class="grid">
+            <div class="panel">
+                <img class="qr-img" src="{{ qr_image }}" alt="Authenticator QR kodu">
+            </div>
+            <div class="panel">
+                <h2>{{ selected_user }}</h2>
+                <ol class="steps">
+                    <li>Authenticator uygulamasında yeni hesap ekle.</li>
+                    <li>Bu QR kodu tara.</li>
+                    <li>Giriş ekranında aynı kullanıcı adı ve şifreyle devam et.</li>
+                    <li>Uygulamadaki 6 haneli kodu gir.</li>
+                </ol>
+                <p><strong>Manuel anahtar:</strong> <code>{{ secret }}</code></p>
+                <p><strong>otpauth URI:</strong> <code>{{ otpauth_uri }}</code></p>
+                <div class="links">
+                    <a href="/login">Authenticator ile giriş</a>
+                    <a href="/register">Yeni kullanıcı oluştur</a>
+                    <a href="/">Ana sayfa</a>
+                </div>
+            </div>
+        </section>
+        {% else %}
+        <section class="panel empty">
+            <h2>Hesap seç</h2>
+            <p>Önce kayıtlı kullanıcı adını yaz. QR/TOTP kurmak istediğinde bu sayfadan kullanıcı için kod oluşturabilirsin.</p>
+            <div class="links">
+                <a href="/register">Yeni kullanıcı oluştur</a>
+                <a href="/login">Authenticator ile giriş</a>
+                <a href="/">Ana sayfa</a>
+            </div>
+        </section>
+        {% endif %}
+    </main>
+</body>
+</html>

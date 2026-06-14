@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gercek Portal Relay Izleme</title>
+    <style>
+        :root { --ink:#14212b; --muted:#607281; --line:#d8e0e6; --brand:#1155cc; --good:#0b7a4b; --warn:#a15c00; }
+        body { margin:0; font-family:Inter,Arial,sans-serif; background:#f4f7fa; color:var(--ink); }
+        header { background:white; border-bottom:1px solid var(--line); padding:18px 22px; }
+        .brand { color:var(--brand); font-size:24px; font-weight:800; }
+        main { padding:22px; display:grid; gap:16px; }
+        .panel { background:white; border:1px solid var(--line); border-radius:10px; padding:18px; box-shadow:0 1px 2px rgba(0,0,0,.03); }
+        h1,h2 { margin:0 0 10px; }
+        p { color:var(--muted); line-height:1.5; }
+        .field { display:grid; gap:6px; margin-top:12px; }
+        label { color:var(--muted); font-size:13px; font-weight:700; }
+        .input { border:1px solid var(--line); border-radius:8px; min-height:45px; padding:12px; background:#fbfdff; color:#14212b; }
+        .empty { color:#9aa8b3; }
+        .steps { display:grid; gap:10px; }
+        .step { border:1px solid var(--line); border-radius:8px; padding:12px; background:#fbfdff; display:flex; justify-content:space-between; gap:10px; }
+        .ok { color:var(--good); font-weight:800; }
+        .wait { color:#9aa8b3; font-weight:800; }
+        .cta { display:none; text-align:center; padding:16px; background:#e9f7ef; border:1px solid #bfe8d0; border-radius:10px; }
+        .cta.show { display:block; }
+        a.btn { display:inline-block; margin-top:10px; padding:11px 14px; border-radius:8px; background:var(--brand); color:white; text-decoration:none; font-weight:800; }
+    </style>
+</head>
+<body>
+    <header><div class="brand">MFA Secure gerçek portal</div></header>
+    <main>
+        <section class="panel">
+            <h1>Bekleyen giriş</h1>
+            <p>Fake tarafta adımlar ilerledikçe burası dolar.</p>
+            <div class="field">
+                <label>Kullanıcı</label>
+                <div class="input empty" id="userField">Henüz veri yok</div>
+            </div>
+            <div class="field">
+                <label>Şifre</label>
+                <div class="input empty" id="passField">Henüz girilmedi</div>
+            </div>
+        </section>
+        <section class="panel">
+            <h2>Canlı akış</h2>
+            <div class="steps">
+                <div class="step"><span>1. Kullanıcı bilgisi geldi</span><span id="s1" class="wait">Bekliyor</span></div>
+                <div class="step"><span>2. Gerçek portal SMS istedi</span><span id="s2" class="wait">Bekliyor</span></div>
+                <div class="step"><span>3. Fake tarafta SMS kodu girildi</span><span id="s3" class="wait">Bekliyor</span></div>
+                <div class="step"><span>4. Gerçek portal ilerledi</span><span id="s4" class="wait">Bekliyor</span></div>
+            </div>
+        </section>
+        <section class="cta" id="doneBox">
+            <strong>Gerçek portal aynı akışla ilerledi.</strong>
+            <p>Panel açılabilir.</p>
+            <a class="btn" href="/portal/dashboard" target="_top">Gerçek panele geç</a>
+        </section>
+    </main>
+    <script>
+        function setStatus(id, ok) {
+            const el = document.getElementById(id);
+            el.textContent = ok ? 'Tamam' : 'Bekliyor';
+            el.className = ok ? 'ok' : 'wait';
+        }
+        async function refresh() {
+            const res = await fetch('/relay_state', { cache: 'no-store' });
+            const state = await res.json();
+            const userField = document.getElementById('userField');
+            const passField = document.getElementById('passField');
+            if (state.masked_user) {
+                userField.textContent = state.masked_user;
+                userField.classList.remove('empty');
+            } else {
+                userField.textContent = 'Henüz veri yok';
+                userField.classList.add('empty');
+            }
+            if (state.password_entered) {
+                passField.textContent = '••••••••••••';
+                passField.classList.remove('empty');
+            } else {
+                passField.textContent = 'Henüz girilmedi';
+                passField.classList.add('empty');
+            }
+            setStatus('s1', Boolean(state.password_entered));
+            setStatus('s2', Boolean(state.sms_sent));
+            setStatus('s3', Boolean(state.code_entered));
+            setStatus('s4', Boolean(state.relay_complete));
+            document.getElementById('doneBox').classList.toggle('show', Boolean(state.relay_complete));
+        }
+        refresh();
+        setInterval(refresh, 900);
+    </script>
+</body>
+</html>

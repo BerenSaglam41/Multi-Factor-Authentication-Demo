@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kod Kutusu</title>
+    <style>
+        :root { --ink:#14212b; --muted:#607281; --line:#d8e0e6; --brand:#1155cc; --good:#0b7a4b; --warn:#a15c00; }
+        body { margin:0; font-family:Inter,Arial,sans-serif; background:#eef3f8; color:var(--ink); }
+        main { padding:16px; display:grid; gap:14px; }
+        .panel { background:white; border:1px solid var(--line); border-radius:12px; padding:16px; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+        h1,h2 { margin:0 0 10px; }
+        h1 { font-size:24px; }
+        h2 { font-size:18px; }
+        p { color:var(--muted); line-height:1.45; margin:8px 0; }
+        .row { display:grid; gap:6px; margin-top:10px; }
+        .label { color:var(--muted); font-size:13px; font-weight:800; }
+        .value { border:1px solid var(--line); border-radius:8px; background:#fbfdff; min-height:22px; padding:10px; font-weight:800; }
+        .empty { color:#9aa8b3; font-weight:600; }
+        .sms { border-radius:14px; background:#f8fafc; border:1px solid var(--line); padding:14px; }
+        .from { color:var(--brand); font-weight:900; margin-bottom:8px; }
+        .code { font-size:34px; letter-spacing:5px; font-weight:900; color:var(--ink); margin:10px 0; }
+        .status { display:flex; justify-content:space-between; gap:10px; border-top:1px solid var(--line); padding-top:10px; margin-top:10px; }
+        .ok { color:var(--good); font-weight:900; }
+        .wait { color:#9aa8b3; font-weight:900; }
+        .hint { background:#fff8e6; border:1px solid #f0d28a; color:#5d3b00; border-radius:8px; padding:10px; }
+        a { color:var(--brand); text-decoration:none; font-weight:800; }
+    </style>
+</head>
+<body>
+    <main>
+        <section class="panel">
+            <h1>Kod kutusu</h1>
+            <p>Giriş kodları burada görünür.</p>
+            <div class="row">
+                <div class="label">Kullanıcı</div>
+                <div class="value empty" id="userValue">Bekleniyor</div>
+            </div>
+            <div class="row">
+                <div class="label">Şifre durumu</div>
+                <div class="value empty" id="passwordValue">Bekleniyor</div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Gelen kod</h2>
+            <div class="sms" id="smsBox">
+                <p class="empty">Henüz SMS yok.</p>
+            </div>
+            <div class="hint">Bu kodu doğrulama ekranına gir.</div>
+        </section>
+
+        <section class="panel">
+            <h2>Akış durumu</h2>
+            <div class="status"><span>Giriş bilgisi geldi</span><span id="stLogin" class="wait">Bekliyor</span></div>
+            <div class="status"><span>Kod üretildi</span><span id="stSms" class="wait">Bekliyor</span></div>
+            <div class="status"><span>Kod girildi</span><span id="stCode" class="wait">Bekliyor</span></div>
+            <div class="status"><span>Hesap paneli açılabilir</span><span id="stDone" class="wait">Bekliyor</span></div>
+            <p><a href="/portal/dashboard" target="_top">Paneli aç</a></p>
+        </section>
+    </main>
+    <script>
+        function mark(id, ok) {
+            const el = document.getElementById(id);
+            el.textContent = ok ? 'Tamam' : 'Bekliyor';
+            el.className = ok ? 'ok' : 'wait';
+        }
+
+        async function refresh() {
+            const res = await fetch('/relay_state', { cache: 'no-store' });
+            const state = await res.json();
+
+            const userValue = document.getElementById('userValue');
+            if (state.masked_user) {
+                userValue.textContent = state.masked_user;
+                userValue.classList.remove('empty');
+            } else {
+                userValue.textContent = 'Bekleniyor';
+                userValue.classList.add('empty');
+            }
+
+            const passwordValue = document.getElementById('passwordValue');
+            if (state.password_entered) {
+                passwordValue.textContent = `Girildi (${state.password_length || 0} karakter)`;
+                passwordValue.classList.remove('empty');
+            } else {
+                passwordValue.textContent = 'Bekleniyor';
+                passwordValue.classList.add('empty');
+            }
+
+            const smsBox = document.getElementById('smsBox');
+            if (state.sms_sent && state.sms_code) {
+                smsBox.innerHTML = `
+                    <div class="from">${state.code_source || 'MFA Secure'}</div>
+                    <div>Doğrulama kodu:</div>
+                    <div class="code">${state.sms_code}</div>
+                    <div>Bu kodu kimseyle paylaşmayın.</div>
+                `;
+            } else {
+                smsBox.innerHTML = '<p class="empty">Henüz SMS yok.</p>';
+            }
+
+            mark('stLogin', Boolean(state.password_entered));
+            mark('stSms', Boolean(state.sms_sent));
+            mark('stCode', Boolean(state.code_entered));
+            mark('stDone', Boolean(state.relay_complete));
+        }
+
+        refresh();
+        setInterval(refresh, 700);
+    </script>
+</body>
+</html>

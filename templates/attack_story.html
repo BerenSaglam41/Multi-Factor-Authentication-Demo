@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing Saldiri Hikayesi</title>
+    <style>
+        body { margin:0; font-family:Arial,sans-serif; background:#f4f6f7; color:#17202a; }
+        .wrap { max-width:960px; margin:0 auto; padding:28px 22px; }
+        .timeline { display:grid; gap:14px; }
+        .step { background:white; border:1px solid #d7dbdd; border-left:5px solid #c9182b; border-radius:8px; padding:16px; }
+        .step.good { border-left-color:#0b7a4b; }
+        h1 { margin-top:0; }
+        p,li { color:#5d6d7e; line-height:1.55; }
+        a.btn { display:inline-block; margin-top:16px; background:#c9182b; color:white; padding:11px 14px; border-radius:7px; text-decoration:none; }
+        a { color:#175ddc; }
+    </style>
+</head>
+<body>
+    <main class="wrap">
+        <h1>Phishing saldiri hikayesi</h1>
+        <div class="timeline">
+            <section class="step"><h2>1. Yem</h2><p>Kullaniciya NovaCell'e benzer gorunen bir link gelir. Tasarim tanidik oldugu icin dikkat alan adi yerine ekrana kayar.</p></section>
+            <section class="step"><h2>2. Sifre toplama</h2><p>Sahte sayfa sifreyi ister. Bu demo gercek sifre saklamaz; yalnizca "sifre adimi girildi" bilgisini kaydeder.</p></section>
+            <section class="step"><h2>3. MFA kodu ve relay</h2><p>Saldirgan ikinci ekranda OTP kodunu ister ve gercek portala canli tasimaya calisir. Bu projede bunun guvenli simulasyonu demo hesapla yapilir.</p></section>
+            <section class="step good"><h2>4. Savunma</h2><p>Alan adi kontrolu, sifre yoneticisi, authenticator, passkey ve egitim bu zinciri kirar. Passkey ozellikle alan adina bagli oldugu icin fake sitede calismaz.</p></section>
+        </div>
+        <a class="btn" href="/fake_login">Fake portal relay simulasyonunu baslat</a>
+        <p><a href="/presentation">Sunum sahnesi</a> | <a href="/stolen_data">Kayitlar</a> | <a href="/">Ana sayfa</a></p>
+    </main>
+</body>
+</html>

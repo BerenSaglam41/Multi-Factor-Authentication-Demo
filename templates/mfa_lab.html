@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MFA Laboratuvari</title>
+    <style>
+        body { margin:0; font-family:Arial,sans-serif; background:#f4f6f7; color:#17202a; }
+        header { background:#101820; color:white; padding:28px 22px; }
+        .wrap { max-width:1060px; margin:0 auto; }
+        h1 { margin:0 0 8px; }
+        p { line-height:1.55; color:#5d6d7e; }
+        header p { color:#dce5ea; max-width:760px; }
+        .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; padding:24px 22px; }
+        .card { background:white; border:1px solid #d7dbdd; border-radius:8px; padding:18px; }
+        .tag { display:inline-block; padding:5px 8px; border-radius:999px; background:#eef2f4; color:#34495e; font-size:13px; margin-bottom:10px; }
+        .btn { display:inline-block; margin-top:8px; padding:10px 12px; border-radius:7px; background:#175ddc; color:white; text-decoration:none; }
+        .flow { padding:0 22px 28px; }
+        ol { background:white; border:1px solid #d7dbdd; border-radius:8px; padding:18px 18px 18px 42px; }
+        li { margin:8px 0; line-height:1.5; }
+        a { color:#175ddc; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="wrap">
+            <h1>MFA laboratuvari</h1>
+            <p>Bu ekrani sunumun teknik bolumu olarak kullan: faktor turleri, avantajlar, zayif noktalar ve phishing'e karsi dayaniklilik ayni yerde.</p>
+        </div>
+    </header>
+    <main class="wrap">
+        <section class="grid">
+            <article class="card">
+                <span class="tag">Bilinen sey</span>
+                <h2>Sifre</h2>
+                <p>Kullanicinin bildigi bilgidir. Tek basina kalirsa tahmin, sizinti ve yeniden kullanim riskine aciktir.</p>
+                <a class="btn" href="/portal">Şifre + SMS 2FA dene</a>
+            </article>
+            <article class="card">
+                <span class="tag">Sahip olunan sey</span>
+                <h2>Telefon / Authenticator</h2>
+                <p>SMS/e-posta kodu veya TOTP uygulamasi ikinci kanit uretir. TOTP'de kod cihazda uretilir.</p>
+                <a class="btn" href="/qr_setup">QR/TOTP goster</a>
+            </article>
+            <article class="card">
+                <span class="tag">Olunan sey</span>
+                <h2>Parmak izi</h2>
+                <p>Parmak izi sifre gibi sunucuya gonderilmez; cihazdaki anahtari kullanma izni verir.</p>
+                <a class="btn" href="/biometric_login">Passkey mantigi</a>
+            </article>
+            <article class="card">
+                <span class="tag">Saldiri</span>
+                <h2>Phishing</h2>
+                <p>Sahte sayfa kullanicidan sifre ve anlik kod isteyebilir. Alan adi kontrolu ve passkey bu noktada kritiklesir.</p>
+                <a class="btn" href="/attack_story">Hikayeyi ac</a>
+            </article>
+        </section>
+        <section class="flow">
+            <ol>
+                <li>Kimlik dogrulama, "ben kimim" sorusuna kanit toplar.</li>
+                <li>MFA, farkli turden en az iki kaniti birlestirir.</li>
+                <li>OTP/TOTP kodlari kisa sureli oldugu icin calinsa bile hizli kullanilmalidir.</li>
+                <li>Phishing'e dayanikli MFA, site alan adina bagli kriptografik dogrulama kullanir.</li>
+                <li>En guclu pratik kombinasyon: guclu sifre + authenticator/passkey + alan adi farkindaligi + kurtarma kodlari.</li>
+            </ol>
+            <p><a href="/">Ana sayfa</a></p>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Touch ID</title>
+    <style>
+        :root { --ink:#14212b; --muted:#607281; --line:#d8e0e6; --blue:#1155cc; --green:#0b7a4b; }
+        body { margin:0; font-family:Inter,Arial,sans-serif; background:#eef3f8; color:var(--ink); min-height:100vh; display:grid; place-items:center; padding:22px; }
+        .card { width:100%; max-width:430px; background:white; border:1px solid var(--line); border-radius:12px; padding:24px; box-shadow:0 18px 50px rgba(20,33,43,.1); }
+        h1 { margin:0 0 16px; }
+        label { display:block; font-weight:800; margin:12px 0 7px; }
+        input { width:100%; box-sizing:border-box; border:1px solid var(--line); border-radius:8px; padding:13px; font-size:16px; }
+        button { width:100%; margin-top:12px; border:0; border-radius:8px; padding:14px; color:white; font-size:16px; font-weight:800; cursor:pointer; }
+        .blue { background:var(--blue); }
+        .green { background:var(--green); }
+        .gray { background:#607281; }
+        .status { min-height:22px; margin-top:14px; color:var(--muted); font-weight:700; }
+        .hint { display:none; margin:0 0 14px; background:#fff8e6; border:1px solid #f0d28a; color:#5d3b00; border-radius:8px; padding:10px; }
+        .hint.show { display:block; }
+        a { color:var(--blue); text-decoration:none; }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <h1>Touch ID</h1>
+        <div class="hint" id="hostHint">Touch ID için bunu aç: <a id="localhostLink" href="/biometric_login"></a></div>
+        <label for="username">Hesap</label>
+        <input id="username" value="{{ username }}" autocomplete="username">
+        <button class="blue" id="registerBtn">Touch ID kaydet</button>
+        <button class="green" id="loginBtn">Touch ID ile gir</button>
+        <button class="gray" id="resetBtn">Touch ID kaydını sıfırla</button>
+        <div class="status" id="status"></div>
+        <p><a href="/">Ana sayfa</a></p>
+    </main>
+    <script>
+        const statusEl = document.getElementById('status');
+        const usernameEl = document.getElementById('username');
+        const localhostUrl = `http://localhost:${location.port || '5001'}/biometric_login`;
+        const localhostLink = document.getElementById('localhostLink');
+        localhostLink.href = localhostUrl;
+        localhostLink.textContent = localhostUrl.replace('http://', '');
+        if (location.hostname === '127.0.0.1') {
+            document.getElementById('hostHint').classList.add('show');
+        }
+
+        function setStatus(text) {
+            statusEl.textContent = text;
+        }
+
+        function b64urlToBuffer(value) {
+            const padding = '='.repeat((4 - value.length % 4) % 4);
+            const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
+            const raw = atob(base64);
+            const bytes = new Uint8Array(raw.length);
+            for (let i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
+            return bytes.buffer;
+        }
+
+        function bufferToB64url(buffer) {
+            const bytes = new Uint8Array(buffer);
+            let raw = '';
+            for (const byte of bytes) raw += String.fromCharCode(byte);
+            return btoa(raw).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+        }
+
+        async function postJson(url, body) {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'İşlem başarısız');
+            return data;
+        }
+
+        document.getElementById('registerBtn').addEventListener('click', async () => {
+            try {
+                if (!window.isSecureContext) throw new Error('Touch ID için localhost veya HTTPS gerekir');
+                if (!window.PublicKeyCredential) throw new Error('Bu tarayıcı passkey desteklemiyor');
+                setStatus('Touch ID bekleniyor...');
+                const options = await postJson('/passkey/register/options', { username: usernameEl.value });
+                options.challenge = b64urlToBuffer(options.challenge);
+                options.user.id = b64urlToBuffer(options.user.id);
+                const credential = await navigator.credentials.create({ publicKey: options });
+                await postJson('/passkey/register/verify', {
+                    id: credential.id,
+                    rawId: bufferToB64url(credential.rawId),
+                    type: credential.type
+                });
+                setStatus('Touch ID kaydedildi');
+            } catch (error) {
+                setStatus(`${error.name || 'Hata'}: ${error.message}`);
+            }
+        });
+
+        document.getElementById('loginBtn').addEventListener('click', async () => {
+            try {
+                if (!window.isSecureContext) throw new Error('Touch ID için localhost veya HTTPS gerekir');
+                if (!window.PublicKeyCredential) throw new Error('Bu tarayıcı passkey desteklemiyor');
+                setStatus('Touch ID bekleniyor...');
+                const options = await postJson('/passkey/login/options', { username: usernameEl.value });
+                options.challenge = b64urlToBuffer(options.challenge);
+                options.allowCredentials = options.allowCredentials.map((item) => ({
+                    ...item,
+                    id: b64urlToBuffer(item.id)
+                }));
+                const assertion = await navigator.credentials.get({ publicKey: options });
+                const result = await postJson('/passkey/login/verify', {
+                    id: assertion.id,
+                    rawId: bufferToB64url(assertion.rawId),
+                    type: assertion.type
+                });
+                window.location.href = result.redirect;
+            } catch (error) {
+                setStatus(`${error.name || 'Hata'}: ${error.message}`);
+            }
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', async () => {
+            try {
+                await postJson('/passkey/reset', { username: usernameEl.value });
+                setStatus('Touch ID kaydı sıfırlandı');
+            } catch (error) {
+                setStatus(`${error.name || 'Hata'}: ${error.message}`);
+            }
+        });
+    </script>
+</body>
+</html>

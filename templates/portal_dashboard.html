@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MFA Secure Panel</title>
+    <style>
+        :root { --ink:#14212b; --muted:#607281; --line:#d8e0e6; --brand:#1155cc; --good:#0b7a4b; --warn:#a15c00; }
+        body { margin:0; font-family:Inter,Arial,sans-serif; background:#f4f7fa; color:var(--ink); }
+        header { background:white; border-bottom:1px solid var(--line); padding:18px 24px; }
+        .top { max-width:1080px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:16px; }
+        .brand { color:var(--brand); font-size:24px; font-weight:800; }
+        .badge { background:#e9f7ef; color:var(--good); padding:8px 10px; border-radius:999px; font-weight:700; font-size:13px; }
+        main { max-width:1080px; margin:0 auto; padding:24px; }
+        .hero { display:grid; grid-template-columns:1.3fr .7fr; gap:16px; margin-bottom:16px; }
+        .panel { background:white; border:1px solid var(--line); border-radius:10px; padding:20px; box-shadow:0 1px 2px rgba(0,0,0,.03); }
+        h1,h2 { margin:0 0 10px; }
+        p { color:var(--muted); line-height:1.5; }
+        .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; }
+        .stat { background:white; border:1px solid var(--line); border-radius:10px; padding:16px; }
+        .label { color:var(--muted); font-size:14px; }
+        .value { font-size:24px; font-weight:800; margin-top:8px; }
+        .method { font-size:16px; font-weight:800; margin-top:8px; }
+        .on { color:var(--good); }
+        .off { color:#8b98a5; }
+        .events { display:grid; gap:10px; margin-top:8px; }
+        .event { padding:11px; border-radius:8px; background:#f7fbff; border:1px solid #dcecff; }
+        .warning { background:#fff8e6; border:1px solid #f0d28a; color:#5d3b00; padding:12px; border-radius:8px; margin-top:12px; }
+        a { color:var(--brand); text-decoration:none; }
+        @media (max-width:780px) { .hero { grid-template-columns:1fr; } .top { align-items:flex-start; flex-direction:column; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="top">
+            <div class="brand">MFA Secure Panel</div>
+            <span class="badge">{{ 'Phishing simülasyonu' if auth_method == 'phishing_relay_simulation' else 'Güvenli giriş' }}</span>
+        </div>
+    </header>
+    <main>
+        <section class="hero">
+            <article class="panel">
+                <h1>Hesap paneli</h1>
+                <p>{{ username }}</p>
+                {% if auth_method == 'phishing_relay_simulation' %}
+                    <div class="warning">Bu panel phishing simülasyonu sonrasında açıldı.</div>
+                {% endif %}
+            </article>
+            <article class="panel">
+                <h2>Guvenlik skoru</h2>
+                <div class="value">{{ security.score }}/100</div>
+                <p>{{ security.factor_label }} - {{ security.factor_count }} faktör</p>
+            </article>
+        </section>
+        <section class="stats">
+            <div class="stat"><div class="label">Hesap</div><div class="value">Aktif</div></div>
+            <div class="stat"><div class="label">Seviye</div><div class="value">{{ security.factor_label }}</div></div>
+            {% for method in security.enabled %}
+                <div class="stat"><div class="label">{{ method.label }}</div><div class="method on">Açık</div></div>
+            {% endfor %}
+            {% for method in security.disabled %}
+                <div class="stat"><div class="label">{{ method.label }}</div><div class="method off">Kapalı</div></div>
+            {% endfor %}
+        </section>
+        <section class="panel" style="margin-top:16px;">
+            <h2>Son guvenlik olaylari</h2>
+            <div class="events">
+                {% for event in profile.recent_events %}
+                    <div class="event">{{ event }}</div>
+                {% endfor %}
+            </div>
+            <p><a href="/stolen_data">Phishing olay kayitlarini ac</a> | <a href="/logout">Cikis</a> | <a href="/">Ana sayfa</a></p>
+        </section>
+    </main>
+</body>
+</html>
