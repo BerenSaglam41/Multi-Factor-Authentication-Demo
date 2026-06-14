@@ -60,6 +60,30 @@ http://127.0.0.1:5001
 - Brute force demo kullanıcı adı: `brute_demo`
 - `mfa_demo.py` ile komut satırı üzerinden MFA kodu simülasyonu da yapılabilir.
 
+## Ekran Görüntüleri
+
+Aşağıdaki örnek ekran görüntüleri, uygulamanın temel akışlarını gösterir:
+
+1. **Ana sayfa**: MFA demo senaryolarını seçebileceğiniz başlangıç ekranı.
+
+![Ana sayfa](screenshots/home.png)
+
+2. **Kayıt formu**: Yeni bir kullanıcı oluşturmak için kayıt ekranı.
+
+![Kayıt formu](screenshots/register.png)
+
+3. **Basic Login**: Temel kullanıcı adı + parola giriş ekranı.
+
+![Basic Login](screenshots/basic_login.png)
+
+4. **Portal / SMS 2FA**: SMS kodu ile doğrulama yapan portal ekranı.
+
+![Portal SMS 2FA](screenshots/portal.png)
+
+5. **QR / TOTP kurulumu**: Authenticator uygulamasıyla kullanılmak üzere QR üreten sayfa.
+
+![QR / TOTP](screenshots/qr_setup.png)
+
 ## Notlar
 
 Bu proje eğitim amaçlıdır. Gerçek bir uygulamada kesinlikle sabit `secret_key`, demo parolalar veya açık kaydedilmiş kimlik bilgileri kullanılmamalıdır.
